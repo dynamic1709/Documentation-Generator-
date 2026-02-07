@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RepoDocGen - AI Documentation Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s, transform 0.1s;
+        }
+
+        button:hover:not(:disabled) {
+            opacity: 0.95;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .action-buttons button:hover:not(:disabled) {
+            background: #e8e8e8;
+        }
+
+        .history-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .history-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .history-item {
+            background: #f5f5f5;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid #e0e0e0;
+            transition: all 0.2s;
+        }
+
+        .history-item:hover {
+            background: #e8e8e8;
+            border-color: #667eea;
+        }
+
+        .history-item.empty {
+            color: #999;
+            cursor: default;
+        }
+
+        .history-item.empty:hover {
+            background: #f5f5f5;
+            border-color: #e0e0e0;
+        }
+
+        .spinner {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .spinner.show {
+            display: block;
+        }
+
+        .dot {
+            height: 10px;
+            width: 10px;
+            background: #667eea;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.4s infinite;
+            margin: 0 4px;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .error {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+            font-size: 14px;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .success {
+            background: #efe;
+            border: 1px solid #cfc;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+            font-size: 14px;
+        }
+
+        .success.show {
+            display: block;
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-header {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-meta {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .result-content {
+            background: #f8f8f8;
+            padding: 20px;
+            border-radius: 8px;
+            max-height: 600px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #555;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #e0e0e0;
+        }
+
+        .copy-btn {
+            padding: 6px 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            opacity: 0.9;
+        }
+
+        .copy-feedback {
+            display: none;
+            color: #3c3;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .copy-feedback.show {
+            display: inline;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            opacity: 0.8;
+            font-size: 12px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>RepoDocGen</h1>
+            <p>AI-powered documentation generator for GitHub repositories</p>
+        </div>
+
+        <div class="main-content">
+            <form id="generateForm">
+                <div class="input-section">
+                    <label for="repoUrl">GitHub Repository URL</label>
+                    <div class="input-group">
+                        <input type="text" id="repoUrl" name="repoUrl" placeholder="e.g., https://github.com/owner/repo"
+                            required>
+                        <button type="submit" id="generateBtn">Generate</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="spinner" id="spinner">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+
+            <div class="error" id="error"></div>
+            <div class="success" id="success"></div>
+
+            <div class="result" id="result">
+                <div class="result-header">
+                    <div>
+                        <div>Generated Documentation</div>
+                        <div class="result-meta" id="resultMeta"></div>
+                    </div>
+                    <button type="button" class="copy-btn" id="copyBtn">Copy</button>
+                    <span class="copy-feedback" id="copyFeedback">Copied!</span>
+                </div>
+                <div class="result-content" id="resultContent"></div>
+
+                <div class="action-buttons">
+                    <button type="button" id="downloadBtn">📥 Download Markdown</button>
+                    <button type="button" id="clearBtn">🗑️ Clear</button>
+                </div>
+            </div>
+
+            <div class="history-section" id="historySection">
+                <h3>Recent Repositories</h3>
+                <div class="history-list" id="historyList">
+                    <div class="history-item empty">No history yet</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>RepoDocGen © 2026 | Built for Intel Internship Evaluation</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('generateForm');
+        const repoInput = document.getElementById('repoUrl');
+        const generateBtn = document.getElementById('generateBtn');
+        const spinner = document.getElementById('spinner');
+        const error = document.getElementById('error');
+        const success = document.getElementById('success');
+        const result = document.getElementById('result');
+        const resultContent = document.getElementById('resultContent');
+        const resultMeta = document.getElementById('resultMeta');
+        const copyBtn = document.getElementById('copyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const copyFeedback = document.getElementById('copyFeedback');
+        const historySection = document.getElementById('historySection');
+        const historyList = document.getElementById('historyList');
+
+        let currentRepo = null;
+        let currentMarkdown = null;
+
+        const STORAGE_KEY = 'repodocgen_history';
+
+        function saveHistory(repo) {
+            let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            history = history.filter(h => h !== repo);
+            history.unshift(repo);
+            history = history.slice(0, 10);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+            updateHistoryUI();
+        }
+
+        function updateHistoryUI() {
+            const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="history-item empty">No history yet</div>';
+            } else {
+                historyList.innerHTML = history.map(repo => {
+                    const name = repo.split('/').slice(-2).join('/');
+                    return `<div class="history-item" title="${repo}">${name}</div>`;
+                }).join('');
+                document.querySelectorAll('.history-item').forEach(item => {
+                    if (!item.classList.contains('empty')) {
+                        item.addEventListener('click', () => {
+                            repoInput.value = item.title;
+                            form.dispatchEvent(new Event('submit'));
+                        });
+                    }
+                });
+            }
+        }
+
+        copyBtn.addEventListener('click', () => {
+            if (currentMarkdown) {
+                navigator.clipboard.writeText(currentMarkdown).then(() => {
+                    copyFeedback.classList.add('show');
+                    setTimeout(() => copyFeedback.classList.remove('show'), 2000);
+                });
+            }
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            if (currentMarkdown && currentRepo) {
+                const element = document.createElement('a');
+                const file = new Blob([currentMarkdown], { type: 'text/markdown' });
+                element.href = URL.createObjectURL(file);
+                element.download = `${currentRepo.split('/').pop()}-documentation.md`;
+                document.body.appendChild(element);
+                element.click();
+                document.body.removeChild(element);
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            result.classList.remove('show');
+            currentRepo = null;
+            currentMarkdown = null;
+            repoInput.value = '';
+            repoInput.focus();
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = repoInput.value.trim();
+            if (!url) return;
+
+            generateBtn.disabled = true;
+            spinner.classList.add('show');
+            error.classList.remove('show');
+            success.classList.remove('show');
+            result.classList.remove('show');
+            resultContent.innerHTML = '';
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ repoUrl: url })
+                });
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || 'Failed to generate documentation');
+                }
+                const data = await response.json();
+                currentMarkdown = data.markdown || JSON.stringify(data, null, 2);
+                currentRepo = data.meta?.repo || 'unknown';
+                resultContent.textContent = currentMarkdown;
+
+                const meta = data.meta;
+                if (meta) {
+                    resultMeta.textContent = `${meta.owner}/${meta.repo} (${meta.defaultBranch})`;
+                }
+
+                result.classList.add('show');
+                saveHistory(url);
+
+                success.textContent = '✓ Documentation generated successfully!';
+                success.classList.add('show');
+                setTimeout(() => success.classList.remove('show'), 3000);
+            } catch (err) {
+                error.textContent = '✕ Error: ' + err.message;
+                error.classList.add('show');
+            } finally {
+                generateBtn.disabled = false;
+                spinner.classList.remove('show');
+            }
+        });
+
+        updateHistoryUI();
+    </script>
+</body>
+
+</html>

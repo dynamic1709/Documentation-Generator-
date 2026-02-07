@@ -1,0 +1,1 @@
+"""RepoDocGen package root."""
